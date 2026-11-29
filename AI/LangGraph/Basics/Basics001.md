@@ -199,3 +199,44 @@ npm install -D @langchain/langgraph-cli
 - `@langchain/core`는 메시지나 채팅 모델 등 공통 인터페이스를 정의하는 패키지에 해당한다.
   - 랭그래프와 `LangChain` 패키지는 모두 해당 인터페이스들을 기준으로 호환된다고 이해할 수 있다.
 - `langchain`은 에이전트 생성 등의 고수준 기능을 모아두는 패키지로, 상술한 `core` 패키지 상에서 동작한다.
+
+## 2026-11-29 Sun
+### 랭그래프 개발 서버 띄우기
+- 다음과 같은 기초적인 그래프를 예로 들어, 노드 두 개가 포함된 애플리케이션을 작성해볼 수 있다.
+```typescript
+import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
+
+const State = Annotation.Root({
+  topic: Annotation<string>,
+  collected: Annotation<string>,
+  summary: Annotation<string>,
+});
+
+function collect(state: typeof State.State): Partial<typeof State.State> {
+  return { collected: `'${state.topic}'에 대해 수집한 자료 3건` };
+}
+
+function summarize(state: typeof State.State): Partial<typeof State.State> {
+  return { summary: `[요약] ${state.collected}` };
+}
+
+const builder = new StateGraph(State)
+  .addNode("collect", collect)
+  .addNode("summarize", summarize)
+  .addEdge(START, "collect")
+  .addEdge("collect", "summarize")
+  .addEdge("summarize", END);
+
+export const graph = builder.compile();
+```
+- 또한 서버에게 어느 모듈의 어느 변수가 그래프인지 명시적으로 알려줄 수 있도록 다음과 같은 `langgraph.json`을 작성한다.
+  - 이후 동일 경로에서 `npx @langchain/langgraph-cli dev` 명령을 입력하는 것으로 랭그래프 개발 서버를 띄울 수 있게 된다.
+```json
+{
+  "node_version": "22",
+  "dependencies": ["."],
+  "graphs": {
+    "hello": "./src/index.ts:graph"
+  }
+}
+```
