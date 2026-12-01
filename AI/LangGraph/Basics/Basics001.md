@@ -242,10 +242,44 @@ export const graph = builder.compile();
 ```
 
 ## 2026-11-30 Mon
-### 그래프 엔지니어링을 시작하기 위한 도구들
-- 그래프 엔지니어링은 `LangGraph`라는 이름의 런타임으로 구성할 수 있으며, 이를 위해서는 크게 다음과 같은 도구가 필요하다.
-  1. `LangGraph` 런타임
-  2. 파이썬 실행 환경
-  3. 그래프 시각화 도구
-  4. 실행 결과의 추적을 위한 `Langfuse`
-- 반면, GPU나 별도의 데이터베이스 또는 유료 계정 등 거창한 준비물이 필요하지 않다는 점에 주목해볼 수 있다.
+### 랭그래프 콘솔 출력
+- 상술한 절차에 따라 랭그래프 개발 서버를 띄울 경우, 다음과 같은 출력이 콘솔에 나타난다.
+```bash
+          Welcome to
+
+╦  ┌─┐┌┐┌┌─┐╔═╗┬─┐┌─┐┌─┐┬ ┬
+║  ├─┤││││ ┬║ ╦├┬┘├─┤├─┘├─┤
+╩═╝┴ ┴┘└┘└─┘╚═╝┴└─┴ ┴┴  ┴ ┴.js
+
+- 🚀 API: http://localhost:2024
+- 🎨 Studio UI: https://smith.langchain.com/studio?baseUrl=http://localhost:2024
+
+This in-memory server is designed for development and testing.
+For production use, please use LangSmith Deployment.
+
+
+info:    ▪ Starting server...
+info:    ▪ Initializing storage...
+info:    ▪ Registering graphs from /Users/ingnoh/langgraph/tutorial
+info:    ┏ Registering graph with id 'hello'
+info:    ┗ [1] { graph_id: 'hello' }
+info:    ▪ Starting 10 workers
+info:    ▪ Server running at ::1:2024
+```
+- 이 때, 출력된 두 개의 주소는 각각 다음과 같은 의미를 갖는다.
+  1. `API`: 그래프를 호출하는 HTTP 엔드포인트가 된다.
+  2. `Studio UI`: 그래프를 시각화하여 볼 수 있는 주소가 된다.
+- 기존 랭그래프는 별도의 데스크톱 앱을 지원했으나 현재로서는 지원 종료되었으므로, 로컬에서 서버를 기동한 후 `Studio UI`를 활용하는 것이 주가 된다.
+
+## 2026-12-01 Tue
+### HTTP 엔드포인트를 활용한 개발 서버 호출
+- 상술한 바와 같이 랭그래프 개발 서버는 별도의 HTTP 엔드포인트를 노출하므로, 개발 서버를 띄운 후 다음과 같은 명령어로 상호작용해볼 수 있다.
+  - 이 경우, 앞서 `langgraph.json`에 등록한 `graph_id: hello`가 노출되면 정상 동작으로 이해할 수 있다. 
+```bash
+curl -X POST http://localhost:2024/assistants/search -H "Content-Type: application/json" -d "{}" | jq .
+```
+- 반면, 다음과 같은 명령어로 그래프를 직접 실행하는 것 역시 가능하다.
+  - 이 경우에는 상술한 과정에서 작성한 `index.ts`에 정의한 내용들이 출력되며, 서버를 실행한 터미널에서는 실행 로그를 확인할 수도 있다.
+```bash
+curl -X POST http://localhost:2024/runs/wait -H "Content-Type: application/json" -d "{\"assistant_id\":\"hello\",\"input\":{\"topic\":\"graph engineering\"}}" | jq .
+```
