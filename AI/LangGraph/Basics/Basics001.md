@@ -283,3 +283,13 @@ curl -X POST http://localhost:2024/assistants/search -H "Content-Type: applicati
 ```bash
 curl -X POST http://localhost:2024/runs/wait -H "Content-Type: application/json" -d "{\"assistant_id\":\"hello\",\"input\":{\"topic\":\"graph engineering\"}}" | jq .
 ```
+
+## 2026-12-02 Wed
+### Studio 기반의 그래프 시각화
+- `Studio`로 그래프를 시각화하기 위해서는 다음과 같은 세 가지 정보가 필요하며, 무엇 하나라도 누락된 경우 화면을 확인할 수 없다.
+  1. `LangSmith` 계정과 API 키
+  2. 계정의 리전과 접속 호스트의 일치
+  3. 브라우저의 로컬 네트워크 접근 허용
+- 특히 중요한 것은 세 번째 조건으로, 클라우드 상의 `Studio`에서 `localhost:2024` 경로에 접근하여 데이터를 가져가므로 브라우저의 권한 허용이 필요하다.
+- 이러한 조건을 맞추어 접속한 `Studio`에서는 그래프의 시각화 뿐만 아니라 값을 바꿔 재실행하거나 되감아 상태를 고쳐 실행하는 것까지도 가능하다.
+  - 상술한 튜토리얼 애플리케이션의 경우, `.env` 경로에 `LANGSMITH_API_KEY`를 저장하는 것으로 그래프를 시각화할 수 있게 된다.
