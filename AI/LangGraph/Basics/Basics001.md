@@ -313,3 +313,51 @@ curl -X POST http://localhost:2024/runs/wait -H "Content-Type: application/json"
   4. 노드 별로 시간은 얼마나 소요하는가?
 - 이는 곧 `Studio`가 누적되는 기록을 기반으로 한 추적 용도로 적합하지 않다는 것을 의미하므로, 비용 또는 지연 측정을 위해서는 별도 도구를 고려해야 한다.
 - `Langfuse`는 정확히 이러한 용도로 사용되며, 클라우드 기반의 무료 티어 서비스를 사용하거나 컨테이너를 활용한 호스팅을 선택할 수 있다.
+
+## 2026-12-05 Sat
+### 프로젝트에 Langfuse 적용하기
+- `Langfuse` 공식 홈페이지에서 일본 리전 기반으로 프로젝트를 생성한 후, 키를 발급하여 `.env`에 다음과 같이 추가한다.
+```bash 
+LANGFUSE_PUBLIC_KEY=pk-lf-...
+LANGFUSE_SECRET_KEY=sk-lf-...
+LANGFUSE_BASE_URL=https://jp.cloud.langfuse.com
+```
+- 이후 코드는 다음과 같이 수정하여 `Langfuse`로 추적 용도로 데이터를 누적할 수 있게 된다.
+  - 중요한 것은 `CallbackHandler`와 `withConfig`로, 이를 통해 자동으로 `Langfuse`에 추적 데이터를 전송할 수 있게 된다.
+```typescript
+import { CallbackHandler } from "@langfuse/langchain";
+import { LangfuseSpanProcessor } from "@langfuse/otel";
+import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
+import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node";
+
+new NodeTracerProvider({
+  spanProcessors: [new LangfuseSpanProcessor()],
+}).register();
+
+const State = Annotation.Root({
+  topic: Annotation<string>,
+  collected: Annotation<string>,
+  summary: Annotation<string>,
+});
+
+function collect(state: typeof State.State): Partial<typeof State.State> {
+  return { collected: `'${state.topic}'에 대해 수집한 자료 3건` };
+}
+
+function summarize(state: typeof State.State): Partial<typeof State.State> {
+  return { summary: `[요약] ${state.collected}` };
+}
+
+const builder = new StateGraph(State)
+  .addNode("collect", collect)
+  .addNode("summarize", summarize)
+  .addEdge(START, "collect")
+  .addEdge("collect", "summarize")
+  .addEdge("summarize", END);
+
+export const graph = builder.compile().withConfig({ callbacks: [new CallbackHandler()] });
+```
+- 서버를 띄운 후 `curl`로 임의의 그래프를 실행할 경우, 수십초 내에 `Langfuse` 콘솔의 `Tracing` 메뉴에 데이터가 누적되는 것을 확인할 수 있다.
+  - 첫 번째 트레이스를 펼치면 노드마다 스팬이 하나씩 잡히며, 각 노드 별 입력과 출력을 간편히 확인할 수 있다.
+  - 이로 인해 상술한 '노드 별 독립 검증'이 실제로도 가능할 것임을 예상할 수 있다.
+- 이러한 관측 도구는 기본적으로 모델 호출 뿐만 아니라 모델 호출 없는 단순 계산 노드 역시 추적 대상으로 삼으며, 이로 인해 호출 주체 별 구분이 가능하다.
