@@ -11,3 +11,4 @@
 ### Basics
 ### 2026.11.09 ~ 2027.00.00
 * [Basics001](https://github.com/injuk/TIL/blob/master/AI/LangGraph/Basics/Basics001.md)
+* [Basics002](https://github.com/injuk/TIL/blob/master/AI/LangGraph/Basics/Basics002.md)
