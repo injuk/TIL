@@ -69,3 +69,21 @@ class State(TypeDict):
 - 스테이트에 관리하는 데이터는 둘 이상의 노드가 주고 받는 데이터로 한정지어야하며, 하나의 노드 내에서만 사용하는 변수는 제거해야 한다.
   - 이러한 변수는 해당 노드 내의 지역 변수로 관리하는 것이 바람직하다.
 - 스테이트는 노드 사이의 계약이지 작업용 메모장이 아니라는 점을 이해해야 하며, 유지보수 관점에서도 스테이트에 저장될 데이터는 엄격히 관리되어야 한다.
+
+## 2026-12-13 Sun
+### 노드는 함수에 불과하다
+- 랭그래프의 노드는 특별한 용도로 정의된 클래스가 아닌 단순한 함수에 불과하며, 다음과 같은 간단한 규칙을 준수한다.
+  1. 스테이트를 입력으로 받는다.
+  2. 갱신할 필드를 담은 딕셔너리를 출력으로 반환한다.
+- 상술한 규칙을 준수하는 간단한 노드의 형태는 다음과 같으며, 입력과 출력에 있어서 정해진 규칙을 따르는 것을 확인할 수 있다.
+```python
+from typing import TypeDict
+
+from langgraph.graph import END, START, StateGraph
+
+def research(state: State) -> dict:
+  return {"research": f"'{state['topic']}'에 대해 수집한 자료 3건"}
+  
+def summarize(state: State) -> dict:
+  return {"summary": f"[요약] {state['research']}"}
+```
