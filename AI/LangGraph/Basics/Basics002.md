@@ -87,3 +87,18 @@ def research(state: State) -> dict:
 def summarize(state: State) -> dict:
   return {"summary": f"[요약] {state['research']}"}
 ```
+
+## 2026-12-14 Mon
+### 그래프 조립하기
+- 노드 용도로 정의된 함수가 준비될 경우, 이들을 조립할 때에는 다음과 같은 간단한 코드 구현만으로도 가능하다.
+```python
+builder = StateGraph(State)
+builder.add_node("research", research)
+builder.add_edge(START, "research")
+graph = builder.compile()
+```
+- 이 때, 코드에 표현된 각 요소의 용도는 다음과 같이 정리할 수 있다.
+  1. `StateGraph`: 스테이트 스키마를 인자로 받으며, 그래프 상의 모든 노드가 주고 받을 스테이트 형태를 정의하게 된다.
+  2. `add_node`: 노드를 등록하며, 첫 인자로 그래프 내에서 사용될 별칭을 전달하는 반면 두번째 인자로는 실제 함수를 입력한다.
+  3. `add_edge`: 노드를 연결하기 위해 사용된다.
+  4. `compile`: 실제 실행 가능한 객체 형태로 초기화하며, 컴파일된 그래프는 호출 가능한 객체가 된다.
